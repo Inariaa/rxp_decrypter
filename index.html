@@ -495,6 +495,47 @@
   }
 
   .sound-toggle:hover { opacity: 1; }
+
+  /* Offline badge */
+  .offline-badge {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--yellow, #e6a817);
+    color: var(--bg);
+    text-align: center;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 200;
+    display: none;
+  }
+
+  .offline-badge.visible {
+    display: block;
+  }
+
+  /* Friendly empty state */
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--subtext);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .empty-state .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .empty-state .empty-title {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
 </style>
 </head>
 <body>
@@ -549,6 +590,11 @@
   </div>
 
   <div class="status" id="status">Enter your BattleTag and click Generate</div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-icon">📡</div>
+    <div class="empty-title">No guide available</div>
+    <div>You're offline and no guide has been cached yet.<br>Connect to the internet to load the guide, then try again.</div>
+  </div>
 
   <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
 
@@ -565,6 +611,8 @@
     </ol>
   </div>
 </div>
+
+<div class="offline-badge" id="offlineBadge">⚡ Offline — showing cached guide</div>
 
 <div class="toast" id="toast"></div>
 
@@ -1140,6 +1188,20 @@ function setDevStatus(msg, type) {
   el.className = 'status' + (type ? ` ${type}` : '');
 }
 
+// === Offline badge ===
+function updateOfflineBadge() {
+  const badge = document.getElementById('offlineBadge');
+  if (!badge) return;
+  if (!navigator.onLine) {
+    badge.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+  }
+}
+window.addEventListener('offline', updateOfflineBadge);
+window.addEventListener('online', updateOfflineBadge);
+updateOfflineBadge();
+
 // === Init ===
 loadLastTag();
 document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
@@ -1148,13 +1210,21 @@ document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
 (async () => {
   try {
     await loadPako();
-    await Promise.allSettled([
+    const results = await Promise.allSettled([
       fetchGuide('en'),
       fetchGuide('de')
     ]);
-    setStatus("Ready. Enter your BattleTag and click Generate.", "info");
+    const allFailed = results.every(r => r.status === 'rejected');
+    if (allFailed) {
+      // No guide available — show friendly empty state
+      document.getElementById('emptyState').style.display = 'block';
+      setStatus("No guide available. Check your connection and try \"Check for Updates\".", "error");
+    } else {
+      setStatus("Ready. Enter your BattleTag and click Generate.", "info");
+    }
   } catch (e) {
     console.warn("Auto-fetch on load failed:", e.message);
+    document.getElementById('emptyState').style.display = 'block';
     setStatus(`Load issue: ${e.message} — try \"Check for Updates\"`, "error");
   }
   updateFooter();
