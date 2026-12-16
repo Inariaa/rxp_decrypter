@@ -568,6 +568,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="./vendor/pako.min.js"></script>
 <script>
 // === CONFIG ===
 const _cfg = [95, 86, 95, 86, 20, 1, 0, 1, 0];
@@ -677,7 +678,7 @@ function parseEncrypted(data, originalTag) {
 // Synchronous zlib decompress fallback (for when we need it in non-async context)
 function zlibDecompressSync(data) {
   // Use a synchronous inflate implementation
-  // For the web version, we'll use pako loaded from CDN as a reliable sync option
+  // Pako is loaded from the pinned local vendor bundle
   if (typeof pako !== 'undefined') {
     return new Uint8Array(pako.inflate(data));
   }
@@ -687,11 +688,22 @@ function zlibDecompressSync(data) {
 // Load pako for synchronous inflate/deflate (much more reliable than DecompressionStream for our use case)
 function loadPako() {
   return new Promise((resolve, reject) => {
-    if (typeof pako !== 'undefined') { resolve(); return; }
+    if (typeof pako !== 'undefined') {
+      resolve();
+      return;
+    }
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js';
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("Failed to load pako library"));
+    script.integrity = 'sha384-rNlaE5fs9dGIjmxWDALQh/RBAaGRYT5ChrzHo6tRfgrZ36iRFAiquP5g41Jsv+0j';
+    script.crossOrigin = 'anonymous';
+    script.onload = () => {
+      if (typeof pako !== 'undefined') {
+        resolve();
+      } else {
+        reject(new Error("Pako loaded but the library global was unavailable"));
+      }
+    };
+    script.onerror = () => reject(new Error("Failed to load bundled or pinned Pako library"));
     document.head.appendChild(script);
   });
 }
@@ -738,7 +750,7 @@ async function generateGuide() {
     setStatus("Please enter your BattleTag first.", "error");
     return;
   }
-  if (!/^([^#]+)#(\d+)$/.test(tag)) {
+  if (!/^([^#<>&"'\x00-\x1F]+)#(\d+)$/.test(tag)) {
     setStatus("Invalid format. Use: Name#1234", "error");
     return;
   }
@@ -767,11 +779,28 @@ async function generateGuide() {
     
     // Stats card
     const sizeMB = (new Blob([content]).size / (1024 * 1024)).toFixed(2);
-    document.getElementById('statsCard').innerHTML = `
-      <div class="stat-row"><span class="stat-label">BattleTag</span><span class="stat-value">${tag}</span></div>
-      <div class="stat-row"><span class="stat-label">Guides</span><span class="stat-value">${guideCount}</span></div>
-      <div class="stat-row"><span class="stat-label">Size</span><span class="stat-value">${sizeMB} MB</span></div>
-    `;
+    const statsCard = document.getElementById('statsCard');
+    statsCard.replaceChildren();
+
+    [
+      ['BattleTag', tag],
+      ['Guides', String(guideCount)],
+      ['Size', `${sizeMB} MB`]
+    ].forEach(([label, value]) => {
+      const row = document.createElement('div');
+      row.className = 'stat-row';
+
+      const labelElement = document.createElement('span');
+      labelElement.className = 'stat-label';
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement('span');
+      valueElement.className = 'stat-value';
+      valueElement.textContent = value;
+
+      row.append(labelElement, valueElement);
+      statsCard.appendChild(row);
+    });
     
     document.getElementById('resultArea').style.display = 'block';
     _guideGenerated = true;
