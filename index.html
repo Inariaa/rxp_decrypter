@@ -6,8 +6,8 @@
 <title>RXP Decryption Tool</title>
 <style>
   :root {
-    --bg: #1e1e2e;
-    --surface: #313244;
+    --bg: #1a1a2e;
+    --surface: #2a2a3e;
     --overlay: #45475a;
     --text: #cdd6f4;
     --subtext: #a6adc8;
@@ -17,16 +17,45 @@
     --red: #f38ba8;
     --yellow: #f9e2af;
     --muted: #6c7086;
+    --xmas-gold: #ffd700;
+    --xmas-red: #e74c3c;
+    --xmas-green: #2ecc71;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--bg);
+    background: linear-gradient(180deg, #1a1a2e 0%, #1e2a3e 50%, #1a2a2e 100%);
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     padding: 20px;
+    position: relative;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 80, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container, .landing {
+    position: relative;
+    z-index: 1;
   }
 
   .container {
@@ -36,7 +65,7 @@
     width: 100%;
     max-width: 480px;
     margin: 0 auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(137,180,250,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,215,0,0.12), 0 0 40px rgba(255,80,80,0.04);
     position: relative;
     overflow: hidden;
   }
@@ -46,8 +75,50 @@
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), #b4befe, var(--accent));
-    opacity: 0.7;
+    background: linear-gradient(90deg, #e8b730, #c0392b, #2ecc71, #e8b730);
+    opacity: 0.8;
+  }
+
+  /* Garland / tinsel decoration below top stripe */
+  .container::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 0; right: 0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 8px 7px, #e74c3c 3px, transparent 3.5px),
+      radial-gradient(circle at 24px 7px, #2ecc71 3px, transparent 3.5px),
+      radial-gradient(circle at 40px 7px, #ffd700 3px, transparent 3.5px),
+      radial-gradient(circle at 56px 7px, #e74c3c 3px, transparent 3.5px),
+      radial-gradient(circle at 72px 7px, #2ecc71 3px, transparent 3.5px),
+      radial-gradient(circle at 88px 7px, #ffd700 3px, transparent 3.5px);
+    background-size: 96px 14px;
+    background-repeat: repeat-x;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  /* Snow dust on container edges */
+  .snow-edge {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    border-radius: 16px;
+    background:
+      /* top-left corner snow */
+      radial-gradient(ellipse 40px 20px at 0% 0%, rgba(255,255,255,0.15), transparent 70%),
+      radial-gradient(ellipse 30px 15px at 10% 0%, rgba(255,255,255,0.1), transparent 70%),
+      /* top-right corner snow */
+      radial-gradient(ellipse 40px 20px at 100% 0%, rgba(255,255,255,0.15), transparent 70%),
+      radial-gradient(ellipse 30px 15px at 90% 0%, rgba(255,255,255,0.1), transparent 70%),
+      /* bottom corners subtle frost */
+      radial-gradient(ellipse 50px 25px at 0% 100%, rgba(255,255,255,0.06), transparent 70%),
+      radial-gradient(ellipse 50px 25px at 100% 100%, rgba(255,255,255,0.06), transparent 70%),
+      /* left edge frost line */
+      linear-gradient(90deg, rgba(255,255,255,0.04) 0px, transparent 2px),
+      /* right edge frost line */
+      linear-gradient(-90deg, rgba(255,255,255,0.04) 0px, transparent 2px);
+    z-index: 2;
   }
 
   .logo {
@@ -104,8 +175,8 @@
   }
 
   input[type="text"]:focus, select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(137,180,250,0.15);
+    border-color: var(--xmas-gold);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.12);
   }
 
   input[type="text"]::placeholder {
@@ -124,8 +195,8 @@
   .btn-primary {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, var(--accent), #7aa2f8);
-    color: var(--bg);
+    background: linear-gradient(135deg, #e8b730, #c0392b);
+    color: #fff;
     border: none;
     border-radius: 8px;
     font-size: 1rem;
@@ -133,11 +204,12 @@
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
     margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(232,183,48,0.2);
   }
 
   .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(137,180,250,0.3);
+    box-shadow: 0 6px 24px rgba(232,183,48,0.35);
   }
 
   .btn-primary:active {
@@ -149,16 +221,17 @@
     padding: 10px;
     background: var(--overlay);
     color: var(--text);
-    border: none;
+    border: 1px solid rgba(255,215,0,0.1);
     border-radius: 8px;
     font-size: 0.85rem;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, border-color 0.2s;
     margin-top: 10px;
   }
 
   .btn-secondary:hover {
     background: #565a72;
+    border-color: rgba(255,215,0,0.25);
   }
 
   .result-area {
@@ -256,12 +329,29 @@
 
   .dp-files {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 12px;
   }
 
   .dp-slot {
     flex: 1;
+    min-width: 140px;
+  }
+
+  .dp-master-dz {
+    border: 2px dashed var(--overlay);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--subtext);
+  }
+  .dp-master-dz.dragover {
+    border-color: var(--accent);
+    background: rgba(137,180,250,0.08);
   }
 
   .dp-slot label {
@@ -376,7 +466,7 @@
   /* Landing section */
   .landing {
     width: 100%;
-    background: var(--bg);
+    background: transparent;
     padding: 60px 24px;
     display: flex;
     justify-content: center;
@@ -418,6 +508,7 @@
     padding: 20px 24px;
     margin-bottom: 28px;
     text-align: left;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.05), 0 0 40px rgba(255, 80, 80, 0.03);
   }
 
   .card-header {
@@ -442,19 +533,20 @@
   .landing-cta {
     display: inline-block;
     padding: 12px 28px;
-    background: linear-gradient(135deg, var(--accent), #7aa2f8);
-    color: var(--bg);
+    background: linear-gradient(135deg, #e8b730, #c0392b);
+    color: #fff;
     border: none;
     border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(232, 183, 48, 0.2);
   }
 
   .landing-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(137,180,250,0.3);
+    box-shadow: 0 8px 28px rgba(232, 183, 48, 0.35);
   }
 
   .howto {
@@ -464,11 +556,12 @@
     border: 1px solid var(--overlay);
     border-radius: 12px;
     padding: 20px 24px;
+    box-shadow: 0 0 16px rgba(255,215,0,0.04);
   }
 
   .howto h3 {
     font-size: 0.9rem;
-    color: var(--green);
+    color: var(--xmas-green);
     margin-bottom: 12px;
     font-weight: 600;
   }
@@ -539,11 +632,125 @@
 </style>
 </head>
 <body>
+<canvas id="starfield"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  let bokeh = [];
+  let snowflakes = [];
+
+  function init() {
+    resize();
+    stars = [];
+    const count = Math.floor((W * H) / 4000);
+    for (let i = 0; i < count; i++) {
+      const warm = Math.random() < 0.3;
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.0 + 0.5,
+        speed: Math.random() * 0.3 + 0.05,
+        alpha: Math.random() * 0.6 + 0.4,
+        twinkle: Math.random() * 0.02 + 0.005,
+        warm: warm
+      });
+    }
+    bokeh = [];
+    const bokehCount = Math.max(8, Math.floor(count / 25));
+    for (let i = 0; i < bokehCount; i++) {
+      bokeh.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 4 + 3,
+        speed: Math.random() * 0.15 + 0.03,
+        alpha: Math.random() * 0.25 + 0.1,
+        twinkle: Math.random() * 0.008 + 0.002,
+        hue: Math.random() < 0.5 ? 'gold' : 'red'
+      });
+    }
+    // Snowflakes
+    snowflakes = [];
+    const snowCount = Math.floor(count / 8);
+    for (let i = 0; i < snowCount; i++) {
+      snowflakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.5 + 1,
+        speed: Math.random() * 0.8 + 0.3,
+        drift: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.3,
+        wobble: Math.random() * 0.02 + 0.005,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const b of bokeh) {
+      b.y += b.speed;
+      b.alpha += b.twinkle * (Math.random() > 0.5 ? 1 : -1);
+      if (b.alpha < 0.08) b.alpha = 0.08;
+      if (b.alpha > 0.35) b.alpha = 0.35;
+      if (b.y > H + 10) { b.y = -10; b.x = Math.random() * W; }
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      if (b.hue === 'gold') {
+        grad.addColorStop(0, `rgba(255, 215, 100, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 215, 100, 0)`);
+      } else {
+        grad.addColorStop(0, `rgba(255, 80, 80, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 80, 80, 0)`);
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+    for (const s of stars) {
+      s.y += s.speed;
+      s.alpha += s.twinkle * (Math.random() > 0.5 ? 1 : -1);
+      if (s.alpha < 0.3) s.alpha = 0.3;
+      if (s.alpha > 1.0) s.alpha = 1.0;
+      if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.warm ? `rgba(255, 230, 150, ${s.alpha})` : `rgba(220, 230, 255, ${s.alpha})`;
+      ctx.fill();
+    }
+    // Snowflakes (drawn on top)
+    for (const f of snowflakes) {
+      f.y += f.speed;
+      f.phase += f.wobble;
+      f.x += f.drift + Math.sin(f.phase) * 0.3;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+})();
+</script>
 
 <div class="landing" id="landing">
   <div class="landing-inner">
     <div class="landing-badge">RXPFree /</div>
-    <h1 class="landing-title">Skip the paywall.<br>Forever Guides, free.</h1>
+    <h1 class="landing-title">🎄 Skip the paywall.<br>Forever Guides, free. 🎄</h1>
     <div class="landing-card">
       <div class="card-header">🔒 Private by design</div>
       <ul class="card-list">
@@ -552,13 +759,14 @@
         <li><strong>Takes 5 seconds.</strong> Paste the result into WoW and you're done.</li>
       </ul>
     </div>
-    <button class="landing-cta" onclick="scrollToTool()">Get your guide ↓</button>
+    <button class="landing-cta" onclick="scrollToTool()">🎁 Get your guide ↓</button>
   </div>
 </div>
 
 <div class="container" id="toolSection">
+  <div class="snow-edge"></div>
   <div class="logo">
-    <h1>Generate Your Guide</h1>
+    <h1>🎄 Generate Your Guide 🎄</h1>
     <p>Paste into RXPGuides to unlock</p>
   </div>
 
@@ -578,6 +786,10 @@
     <select id="language" onchange="updateFooter()">
       <option value="en">English</option>
       <option value="de">German (Deutsch)</option>
+      <option value="es">Spanish (Español)</option>
+      <option value="fr">French (Français)</option>
+      <option value="pt">Portuguese (Português)</option>
+      <option value="zh">Chinese (中文)</option>
     </select>
   </div>
 
@@ -599,7 +811,7 @@
 
   <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
 
-  <div class="footer" id="footerInfo">v1.0 | made by slcker</div>
+  <div class="footer" id="footerInfo">v2.0 | made by slcker</div>
 
 
 
@@ -631,6 +843,10 @@ const BRANCH = "main";
 // Embedded fallback (base64 of zlib-compressed guide text) — set by BuildTool or left empty for web-only
 let EMBEDDED_EN_B64 = "";
 let EMBEDDED_DE_B64 = "";
+let EMBEDDED_ES_B64 = "";
+let EMBEDDED_FR_B64 = "";
+let EMBEDDED_PT_B64 = "";
+let EMBEDDED_ZH_B64 = "";
 
 // === RC4 Implementation ===
 function rc4(data, key) {
@@ -770,7 +986,8 @@ async function getPlainText(locale) {
   }
   
   // Fallback to embedded
-  const b64 = locale === 'en' ? EMBEDDED_EN_B64 : EMBEDDED_DE_B64;
+  const embeddedMap = { en: EMBEDDED_EN_B64, de: EMBEDDED_DE_B64, es: EMBEDDED_ES_B64, fr: EMBEDDED_FR_B64, pt: EMBEDDED_PT_B64, zh: EMBEDDED_ZH_B64 };
+  const b64 = embeddedMap[locale] || "";
   if (b64) {
     try {
       const bytes = b64ToBytes(b64);
@@ -1028,7 +1245,7 @@ async function fetchLastUpdated(locale) {
 async function updateFooter() {
   const locale = document.getElementById('language').value;
   const date = await fetchLastUpdated(locale);
-  const base = 'v1.0 | made by slcker';
+  const base = 'v2.0 | made by slcker';
   if (date) {
     const opts = { year: 'numeric', month: 'short', day: 'numeric' };
     const timeOpts = { hour: '2-digit', minute: '2-digit' };
@@ -1040,6 +1257,10 @@ async function updateFooter() {
 
 let _f1 = null;
 let _f2 = null;
+let _f3 = null;
+let _f4 = null;
+let _f5 = null;
+let _f6 = null;
 
 function _buildPanel() {
   if (document.getElementById('dpWrap')) return;
@@ -1063,6 +1284,12 @@ function _buildPanel() {
   fg.appendChild(fi);
   w.appendChild(fg);
   
+  const masterDz = document.createElement('div');
+  masterDz.className = 'dp-master-dz';
+  masterDz.id = 'masterDropZone';
+  masterDz.innerHTML = '\ud83d\udce4 Drop all guide files here (auto-sorts by language)';
+  w.appendChild(masterDz);
+  
   const filesDiv = document.createElement('div');
   filesDiv.className = 'dp-files';
   
@@ -1080,6 +1307,7 @@ function _buildPanel() {
     inp.type = 'file';
     inp.id = iid;
     inp.accept = '.txt';
+    inp.multiple = true;
     inp.hidden = true;
     dz.appendChild(inp);
     s.appendChild(dz);
@@ -1087,6 +1315,10 @@ function _buildPanel() {
   }
   ms('English (guide.txt)', 'dropZoneEN', 'devFileEN');
   ms('German (guide_de.txt)', 'dropZoneDE', 'devFileDE');
+  ms('Spanish (guide_es.txt)', 'dropZoneES', 'devFileES');
+  ms('French (guide_fr.txt)', 'dropZoneFR', 'devFileFR');
+  ms('Portuguese (guide_pt.txt)', 'dropZonePT', 'devFilePT');
+  ms('Chinese (guide_zh.txt)', 'dropZoneZH', 'devFileZH');
   w.appendChild(filesDiv);
   
   const btn = document.createElement('button');
@@ -1103,22 +1335,97 @@ function _buildPanel() {
   document.querySelector('.container').appendChild(w);
   _wireDZ('dropZoneEN', 'devFileEN', (f, z) => { _f1 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
   _wireDZ('dropZoneDE', 'devFileDE', (f, z) => { _f2 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneES', 'devFileES', (f, z) => { _f3 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneFR', 'devFileFR', (f, z) => { _f4 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZonePT', 'devFilePT', (f, z) => { _f5 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneZH', 'devFileZH', (f, z) => { _f6 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
   
   const st2 = localStorage.getItem('rxp_gh_token');
   if (st2) fi.value = st2;
+  
+  // Master drop zone: accepts all files, auto-assigns to correct slot
+  masterDz.addEventListener('dragover', (e) => { e.preventDefault(); masterDz.classList.add('dragover'); });
+  masterDz.addEventListener('dragleave', () => masterDz.classList.remove('dragover'));
+  masterDz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    masterDz.classList.remove('dragover');
+    let assigned = 0;
+    for (const f of e.dataTransfer.files) {
+      if (_autoAssign(f, masterDz)) assigned++;
+    }
+    masterDz.textContent = assigned > 0 ? '\u2705 Sorted ' + assigned + ' file(s) into slots below' : 'Could not detect language in filename';
+  });
+  const masterInput = document.createElement('input');
+  masterInput.type = 'file';
+  masterInput.accept = '.txt';
+  masterInput.multiple = true;
+  masterInput.hidden = true;
+  masterDz.appendChild(masterInput);
+  masterDz.addEventListener('click', () => masterInput.click());
+  masterInput.addEventListener('change', (e) => {
+    let assigned = 0;
+    for (const f of e.target.files) {
+      if (_autoAssign(f, masterDz)) assigned++;
+    }
+    e.target.value = '';
+    masterDz.textContent = assigned > 0 ? '\u2705 Sorted ' + assigned + ' file(s) into slots below' : 'Could not detect language in filename';
+  });
+}
+
+const _dzCallbacks = {};
+function _autoAssign(file, zone) {
+  const n = file.name;
+  const nLower = n.toLowerCase();
+  const map = {
+    en: 'dropZoneEN', de: 'dropZoneDE', es: 'dropZoneES',
+    fr: 'dropZoneFR', pt: 'dropZonePT', zh: 'dropZoneZH'
+  };
+  for (const [code, zid] of Object.entries(map)) {
+    let match = false;
+    if (code === 'en') {
+      // EN: bare guide.txt, or "en" as standalone word, or enUS locale pattern
+      match = (nLower === 'guide.txt'
+        || /(^|[^a-z])en(?=[^a-z]|$)/i.test(n)
+        || /(^|[^a-z])en[A-Z]{2}(?=[^a-z]|$)/.test(n));
+    } else {
+      // Case-sensitive: match locale pattern (frFR, deDE, ptBR, zhCN)
+      const localeRe = new RegExp('(^|[^a-z])' + code + '[A-Z]{2}(?=[^a-z]|$)');
+      // Case-insensitive fallback: standalone 2-letter code
+      const standaloneRe = new RegExp('(^|[^a-z])' + code + '(?=[^a-z]|$)', 'i');
+      match = localeRe.test(n) || standaloneRe.test(nLower);
+    }
+    if (match) {
+      const cb = _dzCallbacks[zid];
+      const z = document.getElementById(zid);
+      if (cb && z) { cb(file, z); return true; }
+    }
+  }
+  // Fallback: if no language matched, assume EN
+  const cb = _dzCallbacks['dropZoneEN'];
+  const z = document.getElementById('dropZoneEN');
+  if (cb && z) { cb(file, z); return true; }
+  return false;
 }
 
 function _wireDZ(zoneId, inputId, cb) {
   const zone = document.getElementById(zoneId);
   const input = document.getElementById(inputId);
+  _dzCallbacks[zoneId] = cb;
   zone.addEventListener('click', () => input.click());
-  input.addEventListener('change', (e) => { if (e.target.files.length > 0) cb(e.target.files[0], zone); });
+  input.addEventListener('change', (e) => {
+    for (const f of e.target.files) {
+      if (!_autoAssign(f, zone)) { cb(f, zone); break; }
+    }
+    e.target.value = '';
+  });
   zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
   zone.addEventListener('drop', (e) => {
     e.preventDefault();
     zone.classList.remove('dragover');
-    if (e.dataTransfer.files.length > 0) cb(e.dataTransfer.files[0], zone);
+    for (const f of e.dataTransfer.files) {
+      if (!_autoAssign(f, zone)) { cb(f, zone); break; }
+    }
   });
 }
 
@@ -1137,7 +1444,7 @@ async function pushGuides() {
   const token = document.getElementById('ghToken').value.trim();
   
   if (!token) { setDevStatus("Enter your GitHub token first.", "error"); return; }
-  if (!_f1 && !_f2) { setDevStatus("Drop at least one guide file.", "error"); return; }
+  if (!_f1 && !_f2 && !_f3 && !_f4 && !_f5 && !_f6) { setDevStatus("Drop at least one guide file.", "error"); return; }
   
   localStorage.setItem('rxp_gh_token', token);
   const results = [];
@@ -1153,6 +1460,30 @@ async function pushGuides() {
       setDevStatus("Pushing German guide...", "info");
       await pushSingleFile(token, `guide_de.txt`, _f2);
       results.push('guide_de.txt');
+    }
+    
+    if (_f3) {
+      setDevStatus("Pushing Spanish guide...", "info");
+      await pushSingleFile(token, `guide_es.txt`, _f3);
+      results.push('guide_es.txt');
+    }
+    
+    if (_f4) {
+      setDevStatus("Pushing French guide...", "info");
+      await pushSingleFile(token, `guide_fr.txt`, _f4);
+      results.push('guide_fr.txt');
+    }
+    
+    if (_f5) {
+      setDevStatus("Pushing Portuguese guide...", "info");
+      await pushSingleFile(token, `guide_pt.txt`, _f5);
+      results.push('guide_pt.txt');
+    }
+    
+    if (_f6) {
+      setDevStatus("Pushing Chinese guide...", "info");
+      await pushSingleFile(token, `guide_zh.txt`, _f6);
+      results.push('guide_zh.txt');
     }
     
     setDevStatus(`✅ Pushed: ${results.join(', ')} — done!`, "success");
@@ -1230,7 +1561,11 @@ document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
     await loadPako();
     const results = await Promise.allSettled([
       fetchGuide('en'),
-      fetchGuide('de')
+      fetchGuide('de'),
+      fetchGuide('es'),
+      fetchGuide('fr'),
+      fetchGuide('pt'),
+      fetchGuide('zh')
     ]);
     const allFailed = results.every(r => r.status === 'rejected');
     if (allFailed) {
