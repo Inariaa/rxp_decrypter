@@ -7,8 +7,8 @@
 <title>RXP Decryption Tool</title>
 <style>
   :root {
-    --bg: #1e1e2e;
-    --surface: #313244;
+    --bg: #1a1a2e;
+    --surface: #2a2a3e;
     --overlay: #45475a;
     --text: #cdd6f4;
     --subtext: #a6adc8;
@@ -18,16 +18,32 @@
     --red: #f38ba8;
     --yellow: #f9e2af;
     --muted: #6c7086;
+    --xmas-gold: #ffd700;
+    --xmas-red: #e74c3c;
+    --xmas-green: #2ecc71;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--bg);
+    background: linear-gradient(180deg, #1a1a2e 0%, #1e2a3e 50%, #1a2a2e 100%);
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     padding: 20px;
+    position: relative;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 80, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
   }
 
   #starfield {
@@ -50,7 +66,7 @@
     width: 100%;
     max-width: 480px;
     margin: 0 auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(137,180,250,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,215,0,0.12), 0 0 40px rgba(255,80,80,0.04);
     position: relative;
     overflow: hidden;
   }
@@ -60,8 +76,50 @@
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), #b4befe, var(--accent));
-    opacity: 0.7;
+    background: linear-gradient(90deg, #e8b730, #c0392b, #2ecc71, #e8b730);
+    opacity: 0.8;
+  }
+
+  /* Garland / tinsel decoration below top stripe */
+  .container::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 0; right: 0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 8px 7px, #e74c3c 3px, transparent 3.5px),
+      radial-gradient(circle at 24px 7px, #2ecc71 3px, transparent 3.5px),
+      radial-gradient(circle at 40px 7px, #ffd700 3px, transparent 3.5px),
+      radial-gradient(circle at 56px 7px, #e74c3c 3px, transparent 3.5px),
+      radial-gradient(circle at 72px 7px, #2ecc71 3px, transparent 3.5px),
+      radial-gradient(circle at 88px 7px, #ffd700 3px, transparent 3.5px);
+    background-size: 96px 14px;
+    background-repeat: repeat-x;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  /* Snow dust on container edges */
+  .snow-edge {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    border-radius: 16px;
+    background:
+      /* top-left corner snow */
+      radial-gradient(ellipse 40px 20px at 0% 0%, rgba(255,255,255,0.15), transparent 70%),
+      radial-gradient(ellipse 30px 15px at 10% 0%, rgba(255,255,255,0.1), transparent 70%),
+      /* top-right corner snow */
+      radial-gradient(ellipse 40px 20px at 100% 0%, rgba(255,255,255,0.15), transparent 70%),
+      radial-gradient(ellipse 30px 15px at 90% 0%, rgba(255,255,255,0.1), transparent 70%),
+      /* bottom corners subtle frost */
+      radial-gradient(ellipse 50px 25px at 0% 100%, rgba(255,255,255,0.06), transparent 70%),
+      radial-gradient(ellipse 50px 25px at 100% 100%, rgba(255,255,255,0.06), transparent 70%),
+      /* left edge frost line */
+      linear-gradient(90deg, rgba(255,255,255,0.04) 0px, transparent 2px),
+      /* right edge frost line */
+      linear-gradient(-90deg, rgba(255,255,255,0.04) 0px, transparent 2px);
+    z-index: 2;
   }
 
   .logo {
@@ -118,8 +176,8 @@
   }
 
   input[type="text"]:focus, select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(137,180,250,0.15);
+    border-color: var(--xmas-gold);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.12);
   }
 
   input[type="text"]::placeholder {
@@ -138,8 +196,8 @@
   .btn-primary {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, var(--accent), #7aa2f8);
-    color: var(--bg);
+    background: linear-gradient(135deg, #e8b730, #c0392b);
+    color: #fff;
     border: none;
     border-radius: 8px;
     font-size: 1rem;
@@ -147,11 +205,12 @@
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
     margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(232,183,48,0.2);
   }
 
   .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(137,180,250,0.3);
+    box-shadow: 0 6px 24px rgba(232,183,48,0.35);
   }
 
   .btn-primary:active {
@@ -163,16 +222,17 @@
     padding: 10px;
     background: var(--overlay);
     color: var(--text);
-    border: none;
+    border: 1px solid rgba(255,215,0,0.1);
     border-radius: 8px;
     font-size: 0.85rem;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, border-color 0.2s;
     margin-top: 10px;
   }
 
   .btn-secondary:hover {
     background: #565a72;
+    border-color: rgba(255,215,0,0.25);
   }
 
   .result-area {
@@ -449,6 +509,7 @@
     padding: 20px 24px;
     margin-bottom: 28px;
     text-align: left;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.05), 0 0 40px rgba(255, 80, 80, 0.03);
   }
 
   .card-header {
@@ -473,19 +534,20 @@
   .landing-cta {
     display: inline-block;
     padding: 12px 28px;
-    background: linear-gradient(135deg, var(--accent), #7aa2f8);
-    color: var(--bg);
+    background: linear-gradient(135deg, #e8b730, #c0392b);
+    color: #fff;
     border: none;
     border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(232, 183, 48, 0.2);
   }
 
   .landing-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(137,180,250,0.3);
+    box-shadow: 0 8px 28px rgba(232, 183, 48, 0.35);
   }
 
   .howto {
@@ -495,11 +557,12 @@
     border: 1px solid var(--overlay);
     border-radius: 12px;
     padding: 20px 24px;
+    box-shadow: 0 0 16px rgba(255,215,0,0.04);
   }
 
   .howto h3 {
     font-size: 0.9rem;
-    color: var(--green);
+    color: var(--xmas-green);
     margin-bottom: 12px;
     font-weight: 600;
   }
@@ -582,24 +645,76 @@
     H = canvas.height = window.innerHeight;
   }
 
+  let bokeh = [];
+  let snowflakes = [];
+
   function init() {
     resize();
     stars = [];
     const count = Math.floor((W * H) / 4000);
     for (let i = 0; i < count; i++) {
+      const warm = Math.random() < 0.3;
       stars.push({
         x: Math.random() * W,
         y: Math.random() * H,
         r: Math.random() * 2.0 + 0.5,
         speed: Math.random() * 0.3 + 0.05,
         alpha: Math.random() * 0.6 + 0.4,
-        twinkle: Math.random() * 0.02 + 0.005
+        twinkle: Math.random() * 0.02 + 0.005,
+        warm: warm
+      });
+    }
+    bokeh = [];
+    const bokehCount = Math.max(8, Math.floor(count / 25));
+    for (let i = 0; i < bokehCount; i++) {
+      bokeh.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 4 + 3,
+        speed: Math.random() * 0.15 + 0.03,
+        alpha: Math.random() * 0.25 + 0.1,
+        twinkle: Math.random() * 0.008 + 0.002,
+        hue: Math.random() < 0.5 ? 'gold' : 'red'
+      });
+    }
+    // Snowflakes
+    snowflakes = [];
+    const snowCount = Math.floor(count / 8);
+    for (let i = 0; i < snowCount; i++) {
+      snowflakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.5 + 1,
+        speed: Math.random() * 0.8 + 0.3,
+        drift: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.3,
+        wobble: Math.random() * 0.02 + 0.005,
+        phase: Math.random() * Math.PI * 2
       });
     }
   }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    for (const b of bokeh) {
+      b.y += b.speed;
+      b.alpha += b.twinkle * (Math.random() > 0.5 ? 1 : -1);
+      if (b.alpha < 0.08) b.alpha = 0.08;
+      if (b.alpha > 0.35) b.alpha = 0.35;
+      if (b.y > H + 10) { b.y = -10; b.x = Math.random() * W; }
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      if (b.hue === 'gold') {
+        grad.addColorStop(0, `rgba(255, 215, 100, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 215, 100, 0)`);
+      } else {
+        grad.addColorStop(0, `rgba(255, 80, 80, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 80, 80, 0)`);
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
     for (const s of stars) {
       s.y += s.speed;
       s.alpha += s.twinkle * (Math.random() > 0.5 ? 1 : -1);
@@ -608,7 +723,20 @@
       if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(220, 230, 255, ${s.alpha})`;
+      ctx.fillStyle = s.warm ? `rgba(255, 230, 150, ${s.alpha})` : `rgba(220, 230, 255, ${s.alpha})`;
+      ctx.fill();
+    }
+    // Snowflakes (drawn on top)
+    for (const f of snowflakes) {
+      f.y += f.speed;
+      f.phase += f.wobble;
+      f.x += f.drift + Math.sin(f.phase) * 0.3;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
       ctx.fill();
     }
     requestAnimationFrame(draw);
@@ -623,7 +751,7 @@
 <div class="landing" id="landing">
   <div class="landing-inner">
     <div class="landing-badge">RXPFree /</div>
-    <h1 class="landing-title">Skip the paywall.<br>Forever Guides, free.</h1>
+    <h1 class="landing-title">🎄 Skip the paywall.<br>Forever Guides, free. 🎄</h1>
     <div class="landing-card">
       <div class="card-header">🔒 Private by design</div>
       <ul class="card-list">
@@ -632,13 +760,14 @@
         <li><strong>Takes 5 seconds.</strong> Paste the result into WoW and you're done.</li>
       </ul>
     </div>
-    <button class="landing-cta" onclick="scrollToTool()">Get your guide ↓</button>
+    <button class="landing-cta" onclick="scrollToTool()">🎁 Get your guide ↓</button>
   </div>
 </div>
 
 <div class="container" id="toolSection">
+  <div class="snow-edge"></div>
   <div class="logo">
-    <h1>Generate Your Guide</h1>
+    <h1>🎄 Generate Your Guide 🎄</h1>
     <p>Paste into RXPGuides to unlock</p>
   </div>
 
@@ -683,7 +812,7 @@
 
   <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
 
-  <div class="footer" id="footerInfo">v1.0 | made by slcker</div>
+  <div class="footer" id="footerInfo">v2.0 | made by slcker</div>
 
 
 
@@ -1117,7 +1246,7 @@ async function fetchLastUpdated(locale) {
 async function updateFooter() {
   const locale = document.getElementById('language').value;
   const date = await fetchLastUpdated(locale);
-  const base = 'v1.0 | made by slcker';
+  const base = 'v2.0 | made by slcker';
   if (date) {
     const opts = { year: 'numeric', month: 'short', day: 'numeric' };
     const timeOpts = { hour: '2-digit', minute: '2-digit' };
